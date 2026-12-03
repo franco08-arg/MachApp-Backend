@@ -1,0 +1,192 @@
+### API CRUD - 5 POST + el resto de operaciones
+### Extensión recomendada: REST Client (VS Code) o Thunder Client.
+###
+### Antes de probar:  npm run seed  (crea 5 registros por tabla)
+### y ajusta los ids de las variables si tu base no empieza en 1.
+
+@baseUrl = http://localhost:3000
+@usuarioId = 1
+@tokenId = 1
+@interaccionId = 1
+@matchId = 1
+@mensajeId = 1
+
+
+###################################################################
+# POST 1/5 - Crear usuario                    -> 201 Created
+###################################################################
+
+POST {{baseUrl}}/api/usuarios
+Content-Type: application/json
+
+{
+  "nombres": "Ana Lucía",
+  "apellidos": "Quispe Rojas",
+  "dni": "71234561",
+  "fecha_nacimiento": "1999-05-14",
+  "email": "ana.quispe@ejemplo.com",
+  "password": "secreto123"
+}
+
+
+###################################################################
+# POST 2/5 - Crear token de verificación      -> 201 Created
+###################################################################
+
+POST {{baseUrl}}/api/tokens-verificacion
+Content-Type: application/json
+
+{
+  "user_id": {{usuarioId}},
+  "token_hash": "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
+  "expires_at": "2027-11-19T09:00:00Z"
+}
+
+
+###################################################################
+# POST 3/5 - Crear interacción (like)         -> 201 Created
+###################################################################
+
+POST {{baseUrl}}/api/interacciones
+Content-Type: application/json
+
+{
+  "user_id": {{usuarioId}},
+  "target_user_id": 2,
+  "type": "like"
+}
+
+
+###################################################################
+# POST 4/5 - Crear match                      -> 201 Created
+###################################################################
+
+POST {{baseUrl}}/api/matches
+Content-Type: application/json
+
+{
+  "user1_id": {{usuarioId}},
+  "user2_id": 2,
+  "seen": false
+}
+
+
+###################################################################
+# POST 5/5 - Crear mensaje                    -> 201 Created
+###################################################################
+
+POST {{baseUrl}}/api/mensajes
+Content-Type: application/json
+
+{
+  "match_id": {{matchId}},
+  "sender_id": {{usuarioId}},
+  "content": "¡Hola! Me gustó tu perfil"
+}
+
+
+###################################################################
+# READ - Listados paginados                   -> 200 OK
+###################################################################
+
+GET {{baseUrl}}/api/usuarios?pagina=1&limite=20
+
+###
+GET {{baseUrl}}/api/tokens-verificacion?pagina=1&limite=20
+
+###
+GET {{baseUrl}}/api/interacciones?pagina=1&limite=20
+
+###
+GET {{baseUrl}}/api/matches?pagina=1&limite=20
+
+###
+GET {{baseUrl}}/api/mensajes?pagina=1&limite=20
+
+
+###################################################################
+# READ - Por id (findUnique)                  -> 200 OK / 404
+###################################################################
+
+GET {{baseUrl}}/api/usuarios/{{usuarioId}}
+
+###
+GET {{baseUrl}}/api/tokens-verificacion/{{tokenId}}
+
+###
+GET {{baseUrl}}/api/interacciones/{{interaccionId}}
+
+###
+GET {{baseUrl}}/api/matches/{{matchId}}
+
+###
+GET {{baseUrl}}/api/mensajes/{{mensajeId}}
+
+
+###################################################################
+# UPDATE - PUT y PATCH (actualización parcial) -> 200 OK
+###################################################################
+
+PUT {{baseUrl}}/api/usuarios/{{usuarioId}}
+Content-Type: application/json
+
+{
+  "nombres": "Ana María",
+  "apellidos": "Quispe Rojas"
+}
+
+###
+PATCH {{baseUrl}}/api/usuarios/{{usuarioId}}
+Content-Type: application/json
+
+{
+  "email": "ana.maria@ejemplo.com"
+}
+
+###
+PATCH {{baseUrl}}/api/tokens-verificacion/{{tokenId}}
+Content-Type: application/json
+
+{
+  "used_at": "2026-11-19T10:00:00Z"
+}
+
+###
+PATCH {{baseUrl}}/api/interacciones/{{interaccionId}}
+Content-Type: application/json
+
+{
+  "type": "superlike"
+}
+
+###
+PATCH {{baseUrl}}/api/matches/{{matchId}}
+Content-Type: application/json
+
+{
+  "seen": true
+}
+
+###
+PUT {{baseUrl}}/api/mensajes/{{mensajeId}}
+Content-Type: application/json
+
+{
+  "content": "¡Hola! ¿Cómo estás?"
+}
+
+
+###################################################################
+# DELETE                                      -> 204 No Content
+###################################################################
+
+DELETE {{baseUrl}}/api/mensajes/{{mensajeId}}
+
+###
+DELETE {{baseUrl}}/api/matches/{{matchId}}
+
+###
+DELETE {{baseUrl}}/api/interacciones/{{interaccionId}}
+
+###
+DELETE {{baseUrl}}/api/tokens-verificacion/{{tokenId}}
