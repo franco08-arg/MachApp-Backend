@@ -3,6 +3,7 @@ require("dotenv").config();
 const { createHash } = require("node:crypto");
 const { PrismaClient } = require("./generated/prisma");
 const { PrismaNeon } = require("@prisma/adapter-neon");
+const { hashPasswordSync } = require("./src/lib/password");
 
 if (!process.env.DATABASE_URL) {
   throw new Error("Falta la variable de entorno DATABASE_URL");
@@ -14,6 +15,8 @@ const prisma = new PrismaClient({
   }),
 });
 
+const DEMO_PASSWORD_HASH = hashPasswordSync("secreto123");
+
 const usuarios = [
   {
     nombres: "Ana Lucía",
@@ -21,7 +24,7 @@ const usuarios = [
     dni: "71234561",
     fecha_nacimiento: new Date("1999-05-14T00:00:00Z"),
     email: "ana.quispe@ejemplo.com",
-    password_hash: "$demo$hash_ejemplo_12345",
+    password_hash: DEMO_PASSWORD_HASH,
     role: "user",
     terms_accepted_at: new Date("2026-11-19T09:00:00Z"),
     email_verified: true,
@@ -32,7 +35,7 @@ const usuarios = [
     dni: "72345672",
     fecha_nacimiento: new Date("1997-08-22T00:00:00Z"),
     email: "carlos.mendoza@ejemplo.com",
-    password_hash: "$demo$hash_ejemplo_12345",
+    password_hash: DEMO_PASSWORD_HASH,
     role: "user",
     terms_accepted_at: new Date("2026-11-19T09:05:00Z"),
     email_verified: false,
@@ -43,7 +46,7 @@ const usuarios = [
     dni: "73456783",
     fecha_nacimiento: new Date("2000-01-10T00:00:00Z"),
     email: "valeria.flores@ejemplo.com",
-    password_hash: "$demo$hash_ejemplo_12345",
+    password_hash: DEMO_PASSWORD_HASH,
     role: "user",
     terms_accepted_at: new Date("2026-11-19T09:10:00Z"),
     email_verified: true,
@@ -54,7 +57,7 @@ const usuarios = [
     dni: "74567894",
     fecha_nacimiento: new Date("1998-11-03T00:00:00Z"),
     email: "diego.salazar@ejemplo.com",
-    password_hash: "$demo$hash_ejemplo_12345",
+    password_hash: DEMO_PASSWORD_HASH,
     role: "user",
     terms_accepted_at: new Date("2026-11-19T09:15:00Z"),
     email_verified: true,
@@ -65,7 +68,7 @@ const usuarios = [
     dni: "75678905",
     fecha_nacimiento: new Date("2001-03-27T00:00:00Z"),
     email: "maria.castillo@ejemplo.com",
-    password_hash: "$demo$hash_ejemplo_12345",
+    password_hash: DEMO_PASSWORD_HASH,
     role: "user",
     terms_accepted_at: new Date("2026-11-19T09:20:00Z"),
     email_verified: false,
