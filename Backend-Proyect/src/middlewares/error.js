@@ -23,6 +23,9 @@ function errorHandler(err, req, res, next) {
         campos: err.meta?.target,
       });
     case "P2003": // llave foránea inexistente
+      // <<<<< PASO 5 (red de seguridad): id relacionado que no existe -> 400.
+      // El chequeo principal y explicito esta en mensajes.controller.js
+      // (buscarErrorPorIdInexistente en crear/actualizar).
       return res.status(400).json({ error: "Una de las referencias indicadas no existe" });
     case "P2025": // registro no encontrado
       return res.status(404).json({ error: "Recurso no encontrado" });

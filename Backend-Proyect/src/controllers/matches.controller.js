@@ -15,6 +15,13 @@ function ordenarPareja(datos) {
 async function listar(req, res) {
   const matches = await prisma.match.findMany({
     orderBy: { id: "asc" },
+    // PASO 4 (GET con include, lado 1): cada match trae sus
+    // muchos Message (messages) y los 2 usuarios relacionados.
+    include: {
+      user1: { select: usuarioPublico },
+      user2: { select: usuarioPublico },
+      messages: true, // 1:N -> todos los mensajes de este match
+    },
   });
 
   res.json(matches);
@@ -23,8 +30,10 @@ async function listar(req, res) {
 async function obtener(req, res) {
   const id = Number(req.params.id);
 
-  // RELACION 1:N vista desde el lado 1: un Match incluye sus muchos Message.
-  // include trae los registros relacionados (messages) junto con el match.
+  // PASO 4 (GET con include): RELACION 1:N vista desde el lado 1:
+  // un Match incluye sus muchos Message. El include trae los
+  // registros relacionados (messages) junto con el match.
+  // Ejemplo: GET /api/matches/1 -> { ...match, messages: [...] }
   const match = await prisma.match.findUnique({
     where: { id },
     include: {

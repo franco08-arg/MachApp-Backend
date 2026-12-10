@@ -1,3 +1,8 @@
+const {
+  crearMensajeSchema,
+  actualizarMensajeSchema,
+} = require("../schemas/mensaje.schema");
+
 function validarRegistro(req, res, next) {
   const { nombres, apellidos, dni, fecha_nacimiento, email, password } = req.body;
 
@@ -138,23 +143,33 @@ function validarMatch(req, res, next) {
   next();
 }
 
-function validarMensaje(req, res, next) {
-  const { match_id, sender_id, content } = req.body;
+// ============================================================
+// PASO 3 (Zod aplicado): valida el cuerpo con el schema de
+// src/schemas/mensaje.schema.js. Si no cumple -> 400.
+// Si cumple, req.body queda SOLO con los campos del schema
+// (match_id, sender_id, content ya validados por Zod).
+// ============================================================
+function validarConZod(schema) {
+  return function (req, res, next) {
+    const resultado = schema.safeParse(req.body);
 
-  if (!match_id || !sender_id || !content) {
-    return res.status(400).json({ error: "Faltan campos obligatorios del mensaje" });
-  }
+    if (!resultado.success) {
+      return res.status(400).json({
+        error: "Datos inválidos",
+        detalles: resultado.error.issues.map((issue) => ({
+          campo: issue.path.join("."),
+          mensaje: issue.message,
+        })),
+      });
+    }
 
-  if (!Number.isInteger(Number(match_id)) || !Number.isInteger(Number(sender_id))) {
-    return res.status(400).json({ error: "match_id y sender_id deben ser enteros" });
-  }
-
-  if (typeof content !== "string" || !content.trim()) {
-    return res.status(400).json({ error: "content debe ser un texto no vacío" });
-  }
-
-  next();
+    req.body = resultado.data;
+    next();
+  };
 }
+
+const validarMensaje = validarConZod(crearMensajeSchema); // POST y PUT (todos los campos)
+const validarMensajeParcial = validarConZod(actualizarMensajeSchema); // PATCH (campos opcionales)
 
 module.exports = {
   validarRegistro,
@@ -167,5 +182,6 @@ module.exports = {
   validarInteraccion,
   validarMatch,
   validarMensaje,
+  validarMensajeParcial,
 };
 

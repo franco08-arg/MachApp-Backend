@@ -64,10 +64,16 @@ model Interaction {
   @@map("interactions")
 }
 
-// RELACION 1:N (uno a muchos) -> UN Match TIENE MUCHOS Message.
+// ============================================================
+// PASO 1 y PASO 2: RELACION 1:N (uno a muchos) de mi proyecto.
+// UN Match TIENE MUCHOS Message (equivalente a Categoria 1 -> Producto N).
 // - Lado 1 (Match):   "messages Message[]" = lista de mensajes (uno a muchos)
 // - Lado N (Message): "match_id" (FK) + "match @relation(...)" = pertenece a un match
-// Esto equivale al ejemplo Categoria(1) -> Producto(N).
+// Migracion: prisma/migrations/20261119153517_init/migration.sql
+//            (crea "matches", "messages" y la FK messages_match_id_fkey)
+//            + 20261120120000_add_constraints_and_indexes.
+// Verificado: `prisma migrate status` -> "Database schema is up to date!".
+// ============================================================
 model Match {
   id         Int       @id @default(autoincrement())
   user1_id   Int
