@@ -1,4 +1,5 @@
 const prisma = require("../config/prisma");
+const { usuarioPublico } = require("./usuarios.controller");
 
 // Guarda siempre el id menor en user1_id para no repetir la misma pareja.
 function ordenarPareja(datos) {
@@ -22,7 +23,16 @@ async function listar(req, res) {
 async function obtener(req, res) {
   const id = Number(req.params.id);
 
-  const match = await prisma.match.findUnique({ where: { id } });
+  // RELACION 1:N vista desde el lado 1: un Match incluye sus muchos Message.
+  // include trae los registros relacionados (messages) junto con el match.
+  const match = await prisma.match.findUnique({
+    where: { id },
+    include: {
+      user1: { select: usuarioPublico }, // N:1
+      user2: { select: usuarioPublico }, // N:1
+      messages: true,                    // 1:N -> todos los mensajes de este match
+    },
+  });
 
   if (!match) {
     return res.status(404).json({ error: "Match no encontrado" });
