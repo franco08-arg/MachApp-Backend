@@ -10,6 +10,8 @@
 @interaccionId = 1
 @matchId = 1
 @mensajeId = 1
+@adminToken = PEGA_AQUI_EL_TOKEN_DE_admin@machapp.com
+@userToken = PEGA_AQUI_EL_TOKEN_DE_usuario@machapp.com
 
 
 ###################################################################
@@ -77,10 +79,10 @@ Content-Type: application/json
 
 POST {{baseUrl}}/api/mensajes
 Content-Type: application/json
+Authorization: Bearer {{adminToken}}
 
 {
   "match_id": {{matchId}},
-  "sender_id": {{usuarioId}},
   "content": "¡Hola! Me gustó tu perfil"
 }
 
@@ -101,7 +103,10 @@ GET {{baseUrl}}/api/interacciones?pagina=1&limite=20
 GET {{baseUrl}}/api/matches?pagina=1&limite=20
 
 ###
-GET {{baseUrl}}/api/mensajes?pagina=1&limite=20
+GET {{baseUrl}}/api/mensajes?page=1&limit=10
+
+###
+GET {{baseUrl}}/api/mensajes?page=1&limit=10&match_id={{matchId}}&content=hola
 
 
 ###################################################################
@@ -170,8 +175,10 @@ Content-Type: application/json
 ###
 PUT {{baseUrl}}/api/mensajes/{{mensajeId}}
 Content-Type: application/json
+Authorization: Bearer {{adminToken}}
 
 {
+  "match_id": {{matchId}},
   "content": "¡Hola! ¿Cómo estás?"
 }
 
@@ -181,6 +188,7 @@ Content-Type: application/json
 ###################################################################
 
 DELETE {{baseUrl}}/api/mensajes/{{mensajeId}}
+Authorization: Bearer {{adminToken}}
 
 ###
 DELETE {{baseUrl}}/api/matches/{{matchId}}
@@ -237,3 +245,59 @@ Content-Type: application/json
 {
   "email": "nuevo.usuario@ejemplo.com"
 }
+
+
+###################################################################
+# ROLES - login de prueba y matriz de permisos
+###################################################################
+
+### Login admin -> 200 OK (copiar token en @adminToken)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@machapp.com",
+  "password": "secreto123"
+}
+
+### Login usuario normal -> 200 OK (copiar token en @userToken)
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "usuario@machapp.com",
+  "password": "secreto123"
+}
+
+### 1. PUT sin token -> 401
+PUT {{baseUrl}}/api/mensajes/{{mensajeId}}
+Content-Type: application/json
+
+{
+  "match_id": {{matchId}},
+  "content": "Intento sin token"
+}
+
+### 2. PUT con token user -> 403
+PUT {{baseUrl}}/api/mensajes/{{mensajeId}}
+Content-Type: application/json
+Authorization: Bearer {{userToken}}
+
+{
+  "match_id": {{matchId}},
+  "content": "Intento como user"
+}
+
+### 3. PUT con token admin -> 200
+PUT {{baseUrl}}/api/mensajes/{{mensajeId}}
+Content-Type: application/json
+Authorization: Bearer {{adminToken}}
+
+{
+  "match_id": {{matchId}},
+  "content": "Editado por admin"
+}
+
+### 4. DELETE con token admin -> 204
+DELETE {{baseUrl}}/api/mensajes/{{mensajeId}}
+Authorization: Bearer {{adminToken}}

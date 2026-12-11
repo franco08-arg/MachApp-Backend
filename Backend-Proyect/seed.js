@@ -73,6 +73,30 @@ const usuarios = [
     terms_accepted_at: new Date("2026-11-19T09:20:00Z"),
     email_verified: false,
   },
+  // Credenciales de prueba para la matriz de roles/permisos.
+  // Password de ambos: secreto123
+  {
+    nombres: "Admin",
+    apellidos: "MachApp",
+    dni: "70000001",
+    fecha_nacimiento: new Date("1990-01-01T00:00:00Z"),
+    email: "admin@machapp.com",
+    password_hash: DEMO_PASSWORD_HASH,
+    role: "admin",
+    terms_accepted_at: new Date("2026-11-19T09:30:00Z"),
+    email_verified: true,
+  },
+  {
+    nombres: "Usuario",
+    apellidos: "Normal",
+    dni: "70000002",
+    fecha_nacimiento: new Date("1995-06-15T00:00:00Z"),
+    email: "usuario@machapp.com",
+    password_hash: DEMO_PASSWORD_HASH,
+    role: "user",
+    terms_accepted_at: new Date("2026-11-19T09:35:00Z"),
+    email_verified: true,
+  },
 ];
 
 const interacciones = [
@@ -208,7 +232,10 @@ async function main() {
     matches: await prisma.match.count(),
     messages: await prisma.message.count(),
   };
-  console.log("Datos registrados (5 por tabla):", conteos);
+  console.log("Datos registrados:", conteos);
+  console.log("Credenciales de prueba:");
+  console.log("  admin   -> admin@machapp.com   / secreto123 (role: admin)");
+  console.log("  usuario -> usuario@machapp.com / secreto123 (role: user)");
 }
 
 main()

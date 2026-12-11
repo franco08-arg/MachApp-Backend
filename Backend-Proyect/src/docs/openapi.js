@@ -6,6 +6,37 @@ const parametroId = {
   schema: { type: "integer", minimum: 1 },
 };
 
+const parametrosMensajes = [
+  {
+    name: "page",
+    in: "query",
+    required: false,
+    description: "Número de página (por defecto 1)",
+    schema: { type: "integer", minimum: 1, default: 1 },
+  },
+  {
+    name: "limit",
+    in: "query",
+    required: false,
+    description: "Cantidad de mensajes por página (por defecto 10, máximo 50)",
+    schema: { type: "integer", minimum: 1, maximum: 50, default: 10 },
+  },
+  {
+    name: "match_id",
+    in: "query",
+    required: false,
+    description: "Filtrar por el id del match",
+    schema: { type: "integer", minimum: 1 },
+  },
+  {
+    name: "content",
+    in: "query",
+    required: false,
+    description: "Buscar mensajes que contengan este texto (sin distinguir mayúsculas)",
+    schema: { type: "string" },
+  },
+];
+
 const cuerpoJson = (ejemplo) => ({
   required: true,
   content: { "application/json": { example: ejemplo } },
@@ -205,17 +236,36 @@ const openapi = {
   },
 };
 
-function documentarCrud({ ruta, etiqueta, crear, actualizar, respuesta }) {
+function documentarCrud({
+  ruta,
+  etiqueta,
+  crear,
+  actualizar,
+  respuesta,
+  parametrosListar = [],
+  requiereAuth = false,
+  soloAdmin = false,
+}) {
   const conId = `${ruta}/{id}`;
+  const seguridad = requiereAuth ? { security: [{ bearerAuth: [] }] } : {};
+  const respuesta401 = requiereAuth
+    ? { 401: { description: "No autenticado (token JWT requerido)" } }
+    : {};
+  const respuesta403 = soloAdmin
+    ? { 403: { description: "No tienes permisos para esta acción (requiere rol admin)" } }
+    : {};
 
   const operacionActualizar = (metodo) => ({
     tags: [metodo],
     summary: `Actualizar ${etiqueta.toLowerCase()} (${metodo})`,
     parameters: [parametroId],
+    ...seguridad,
     requestBody: cuerpoJson(actualizar),
     responses: {
       200: respuestaJson("Registro actualizado", respuesta),
       400: { description: "Datos inválidos" },
+      ...respuesta401,
+      ...respuesta403,
       404: { description: "Registro no encontrado" },
       409: { description: "Valor único duplicado" },
     },
@@ -225,17 +275,23 @@ function documentarCrud({ ruta, etiqueta, crear, actualizar, respuesta }) {
     get: {
       tags: ["GET"],
       summary: `Listar ${etiqueta.toLowerCase()} (findMany)`,
+      ...(parametrosListar.length ? { parameters: parametrosListar } : {}),
       responses: {
         200: respuestaJson("Listado de registros", [respuesta]),
+        ...(parametrosListar.length
+          ? { 400: { description: "Parámetros de consulta inválidos" } }
+          : {}),
       },
     },
     post: {
       tags: ["POST"],
       summary: `Crear ${etiqueta.toLowerCase()} (create)`,
+      ...seguridad,
       requestBody: cuerpoJson(crear),
       responses: {
         201: respuestaJson("Registro creado", respuesta),
         400: { description: "Datos inválidos" },
+        ...respuesta401,
         409: { description: "Valor único duplicado" },
       },
     },
@@ -257,8 +313,11 @@ function documentarCrud({ ruta, etiqueta, crear, actualizar, respuesta }) {
       tags: ["DELETE"],
       summary: `Eliminar ${etiqueta.toLowerCase()} (delete)`,
       parameters: [parametroId],
+      ...seguridad,
       responses: {
         204: { description: "Eliminado correctamente (sin contenido)" },
+        ...respuesta401,
+        ...respuesta403,
         404: { description: "Registro no encontrado" },
       },
     },
@@ -328,8 +387,11 @@ const recursos = [
   {
     ruta: "/api/mensajes",
     etiqueta: "Mensajes",
-    crear: { match_id: 1, sender_id: 1, content: "¡Hola!" },
+    crear: { match_id: 1, content: "¡Hola!" },
     actualizar: { content: "¡Hola! ¿Cómo estás?" },
+    parametrosListar: parametrosMensajes,
+    requiereAuth: true,
+    soloAdmin: true,
     respuesta: {
       id: 1,
       match_id: 1,

@@ -45,8 +45,29 @@ async function buscarErrorPorIdInexistente({ match_id, sender_id }) {
 }
 
 async function listar(req, res) {
+  const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
+  const limitSolicitado = Number.parseInt(req.query.limit, 10) || 10;
+  const limit = Math.min(Math.max(1, limitSolicitado), 50);
+
+  const where = {};
+
+  if (req.query.match_id !== undefined && req.query.match_id !== "") {
+    const match_id = Number(req.query.match_id);
+    if (!Number.isInteger(match_id) || match_id < 1) {
+      return res.status(400).json({ error: "match_id debe ser un número entero válido" });
+    }
+    where.match_id = match_id;
+  }
+
+  if (typeof req.query.content === "string" && req.query.content.trim() !== "") {
+    where.content = { contains: req.query.content.trim(), mode: "insensitive" };
+  }
+
   const mensajes = await prisma.message.findMany({
+    where,
     orderBy: { created_at: "desc" },
+    skip: (page - 1) * limit,
+    take: limit,
     // PASO 4 (GET con include): trae los registros relacionados
     // (JOIN) en la misma respuesta: el match y el sender.
     include: {
@@ -78,14 +99,19 @@ async function obtener(req, res) {
 }
 
 async function crear(req, res) {
-  // <<<<< PASO 5: si el match_id (o sender_id) no existe -> 400
-  const errorRelacion = await buscarErrorPorIdInexistente(req.body);
+  // El emisor se toma SIEMPRE del token (ya validado por requireAuth),
+  // nunca del body, para que nadie envie mensajes a nombre de otro.
+  const sender_id = req.user.id;
+  const { match_id, content } = req.body;
+
+  // <<<<< PASO 5: si el match_id (o el sender del token) no existe -> 400
+  const errorRelacion = await buscarErrorPorIdInexistente({ match_id, sender_id });
   if (errorRelacion) {
     return res.status(400).json({ error: errorRelacion });
   }
 
   const mensaje = await prisma.message.create({
-    data: req.body,
+    data: { match_id, content, sender_id },
     include: { match: true, sender: { select: usuarioPublico } },
   });
 
