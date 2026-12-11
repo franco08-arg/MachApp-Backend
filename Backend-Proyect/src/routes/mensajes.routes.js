@@ -15,7 +15,7 @@ const router = express.Router();
 
 router.get("/", controller.listar); // PASO 4: GET con include (match + sender)
 router.get("/:id", validarIdParam, controller.obtener); // PASO 4: GET con include
-router.post("/", requireAuth, validarMensaje, controller.crear); // PASO 5: si match_id no existe -> 400 (ver controlador)
+router.post("/", requireAuth, validarMensaje, controller.crear);    
 router.put("/:id", requireAuth, permitir("admin"), validarIdParam, validarMensaje, controller.actualizar);
 router.patch("/:id", requireAuth, permitir("admin"), validarIdParam, validarMensajeParcial, controller.actualizar);
 router.delete("/:id", requireAuth, permitir("admin"), validarIdParam, controller.eliminar);
